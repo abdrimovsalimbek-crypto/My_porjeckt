@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel - Nur Electronics</title>
+    <link rel="stylesheet" href="">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.2.1/css/all.min.css">
+    <style>
+        .login-container {
+            max-width: 400px;
+            margin: 100px auto;
+            padding: 2rem;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 0 20px rgba(0,0,0,0.1);
+        }
+        .admin-form {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+        .admin-form input {
+            padding: 0.8rem;
+            border: 1px solid #e2e8f0;
+            border-radius: 5px;
+            font-size: 1rem;
+        }
+        .admin-form button {
+            background: #3b82f6;
+            color: white;
+            border: none;
+            padding: 0.8rem;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+        .admin-form button:hover {
+            background: #2563eb;
+        }
+        .admin-panel {
+            display: none;
+            padding: 2rem;
+        }
+        .logout-btn {
+            background: #ef4444;
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-bottom: 1rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Login Form -->
+        <div id="loginForm" class="login-container">
+            <h2>Admin Paneliga Kirish</h2>
+            <form id="adminLoginForm" class="admin-form">
+                <input type="text" id="username" placeholder="Foydalanuvchi nomi" required>
+                <input type="password" id="password" placeholder="Parol" required>
+                <button type="submit">Kirish</button>
+            </form>
+            <p style="margin-top: 1rem; text-align: center;">
+                <a href="NUR.HTML" style="color: #3b82f6; text-decoration: none;">← Bosh sahifaga qaytish</a>
+            </p>
+        </div>
+
+        <!-- Admin Panel -->
+        <div id="adminPanel" class="admin-panel">
+            <button id="logoutBtn" class="logout-btn">Chiqish <i class="fas fa-sign-out-alt"></i></button>
+            <h2>Mahsulot Qo'shish</h2>
+            
+            <form id="addProductForm" class="admin-form">
+                <select id="productCategory" required>
+                    <option value="">Kategoriyani tanlang</option>
+                    <option value="phones">Telefonlar</option>
+                    <option value="tvs">Televizorlar</option>
+                    <option value="appliances">Maishiy texnikalar</option>
+                </select>
+                
+                <input type="text" id="productName" placeholder="Mahsulot nomi" required>
+                <input type="text" id="productPrice" placeholder="Narxi (masalan: 3 500 000 so'm)" required>
+                
+                <div id="specsContainer">
+                    <h4>Xususiyatlar</h4>
+                    <div class="spec-input">
+                        <input type="text" class="spec" placeholder="Xususiyat (masalan: 6.7' Super Retina XDR)" required>
+                    </div>
+                </div>
+                <button type="button" id="addSpec">+ Boshqa xususiyat qo'shish</button>
+                
+                <div>
+                    <label for="productTag">Yorliq turi:</label>
+                    <select id="productTag">
+                        <option value="">Yorliqsiz</option>
+                        <option value="Yangi">Yangi</option>
+                        <option value="hot">Top sotuv</option>
+                        <option value="muted">Chegirma</option>
+                    </select>
+                </div>
+                
+                <button type="submit">Mahsulot Qo'shish</button>
+            </form>
+            
+            <div style="margin-top: 2rem;">
+                <h3>Mavjud Mahsulotlar</h3>
+                <div id="productsList"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Login funksiyalari
+        const loginForm = document.getElementById('adminLoginForm');
+        const loginContainer = document.getElementById('loginForm');
+        const adminPanel = document.getElementById('adminPanel');
+        const logoutBtn = document.getElementById('logoutBtn');
+        
+        // Admin ma'lumotlari
+        const ADMIN_CREDENTIALS = {
+            username: 'admin',
+            password: 'nurelectronics123'
+        };
+
+        // Login qilish
+        loginForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            
+            if (username === ADMIN_CREDENTIALS.username && password === ADMIN_CREDENTIALS.password) {
+                // Login muvaffaqiyatli
+                loginContainer.style.display = 'none';
+                adminPanel.style.display = 'block';
+                localStorage.setItem('isAdminLoggedIn', 'true');
+                loadProducts();
+            } else {
+                alert('Noto\'g\'ri foydalanuvchi nomi yoki parol!');
+            }
+        });
+
+        // Chiqish
+        logoutBtn.addEventListener('click', function() {
+            localStorage.removeItem('isAdminLoggedIn');
+            location.reload();
+        });
+
+        // Sahifa yuklanganda tekshirish
+        document.addEventListener('DOMContentLoaded', function() {
+            if (localStorage.getItem('isAdminLoggedIn') === 'true') {
+                loginContainer.style.display = 'none';
+                adminPanel.style.display = 'block';
+                loadProducts();
+            }
+        });
+
+        // Mahsulot qo'shish formasi
+        const addProductForm = document.getElementById('addProductForm');
+        const addSpecBtn = document.getElementById('addSpec');
+        const specsContainer = document.getElementById('specsContainer');
+
+        // Yangi xususiyat qo'shish
+        addSpecBtn.addEventListener('click', function() {
+            const specInput = document.createElement('div');
+            specInput.className = 'spec-input';
+            specInput.innerHTML = `
+                <input type="text" class="spec" placeholder="Xususiyat" required>
+                <button type="button" class="remove-spec" style="background: #ef4444; color: white; border: none; border-radius: 5px; padding: 0.3rem 0.6rem; margin-left: 0.5rem; cursor: pointer;">×</button>
+            `;
+            
+            // O'chirish tugmasi
+            specInput.querySelector('.remove-spec').addEventListener('click', function() {
+                specInput.remove();
+            });
+            
+            specsContainer.appendChild(specInput);
+        });
+
+        // Mahsulot qo'shish
+        addProductForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const category = document.getElementById('productCategory').value;
+            const name = document.getElementById('productName').value;
+            const price = document.getElementById('productPrice').value;
+            const tag = document.getElementById('productTag').value;
+            
+            // Xususiyatlarni yig'ish
+            const specs = [];
+            document.querySelectorAll('.spec').forEach(spec => {
+                if (spec.value.trim() !== '') {
+                    specs.push(spec.value.trim());
+                }
+            });
+            
+            if (specs.length === 0) {
+                alert('Kamida bitta xususiyat kiritishingiz shart!');
+                return;
+            }
+            
+            // Mahsulot yaratish
+            const product = {
+                id: Date.now(),
+                name: name,
+                price: price,
+                specs: specs,
+                tag: tag
+            };
+            
+            // Saqlash
+            let products = JSON.parse(localStorage.getItem('products') || '{}');
+            if (!products[category]) {
+                products[category] = [];
+            }
+            products[category].push(product);
+            localStorage.setItem('products', JSON.stringify(products));
+            
+            // Formani tozalash
+            addProductForm.reset();
+            document.querySelectorAll('.spec-input:not(:first-child)').forEach(el => el.remove());
+            
+            // Yangilash
+            loadProducts();
+            
+            alert('Mahsulot muvaffaqiyatli qo\'shildi!');
+        });
+
+        // Mahsulotlarni yuklash
+        function loadProducts() {
+            const productsList = document.getElementById('productsList');
+            const products = JSON.parse(localStorage.getItem('products') || '{}');
+            
+            let html = '';
+            
+            for (const [category, items] of Object.entries(products)) {
+                if (items.length > 0) {
+                    let categoryName = '';
+                    if (category === 'phones') categoryName = 'Telefonlar';
+                    else if (category === 'tvs') categoryName = 'Televizorlar';
+                    else if (category === 'appliances') categoryName = 'Maishiy Texnikalar';
+                    
+                    html += `<h4>${categoryName} (${items.length} ta)</h4>`;
+                    
+                    items.forEach((product, index) => {
+                        html += `
+                            <div style="margin: 1rem 0; padding: 1rem; background: #f8fafc; border-radius: 8px;">
+                                <p><strong>${product.name}</strong> - ${product.price}</p>
+                                <ul style="margin: 0.5rem 0 0 1rem;">
+                                    ${product.specs.map(spec => `<li>${spec}</li>`).join('')}
+                                </ul>
+                                <button onclick="deleteProduct('${category}', ${index})" style="background: #ef4444; color: white; border: none; padding: 0.3rem 0.6rem; border-radius: 4px; margin-top: 0.5rem; cursor: pointer;">O'chirish</button>
+                            </div>
+                        `;
+                    });
+                }
+            }
+            
+            productsList.innerHTML = html || '<p>Hali mahsulot qo\'shilmagan</p>';
+        }
+
+        // Mahsulotni o'chirish
+        window.deleteProduct = function(category, index) {
+            if (confirm('Bu mahsulotni o\'chirishni istaysizmi?')) {
+                let products = JSON.parse(localStorage.getItem('products') || '{}');
+                if (products[category] && products[category][index]) {
+                    products[category].splice(index, 1);
+                    localStorage.setItem('products', JSON.stringify(products));
+                    loadProducts();
+                }
+            }
+        };
+    </script>
+</body>
+</html>

@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Nur Electronics – Maishiy texnikalar</title>
+    <link rel="stylesheet" href="nur.css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+</head>
+<body>
+    <header class="navbar">
+        <div class="container nav-inner">
+            <div class="logo">
+                <img src="1.png" alt="Nur logo" class="logo-icon" />
+                <div class="logo-text">
+                    <span class="logo-title">Nur</span>
+                    <span class="logo-sub">Elektronika do'koni</span>
+                </div>
+            </div>
+            <nav class="nav-links">
+                <a href="NUR.HTML">Bosh sahifa</a>
+                <a href="telefonlar.html">Telefonlar</a>
+                <a href="televizorlar.html">Televizorlar</a>
+                <a href="texnikalar.html">Maishiy texnikalar</a>
+                <a href="contact-admin.html">Contact / Admin</a>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        <section class="section">
+            <div class="container">
+                <div class="section-head">
+                    <h2>Maishiy texnikalar</h2>
+                    <p>Uy va ofis uchun eng ko‘p so‘raladigan maishiy texnikalar ro‘yxati.</p>
+                </div>
+                <div class="grid three" id="appliances-list"></div>
+                <p class="empty-state" id="appliances-empty" style="display:none;">Hozircha maishiy texnikalar ro'yxati yo'q.</p>
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <div class="container footer-inner">
+            <p>© 2025 Nur Electronics. Barcha huquqlar himoyalangan.</p>
+        </div>
+    </footer>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+    <script src="firebase-config.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
+
+
